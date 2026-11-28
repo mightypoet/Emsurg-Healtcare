@@ -1,3 +1,4 @@
+import emailjs from "@emailjs/browser";
 import { supabase } from "./supabase";
 
 /*
@@ -504,6 +505,33 @@ export async function submitJobApplication(
   if (error) {
     console.error("Supabase job_applications insert error:", error.message, error);
     throw new Error(error.message || "Failed to submit job application.");
+  }
+
+  // Send EmailJS notification after Supabase insert succeeds
+  try {
+    const templateParams = {
+      to_email: "ritobroto@emsurg.com, swarnali.d@emsurg.com, drsuman@emsurg.com",
+      job_title: payload.job_title,
+      full_name: payload.full_name,
+      email: payload.email,
+      phone: payload.phone,
+      current_location: payload.current_location || "N/A",
+      experience_years: payload.experience_years || "N/A",
+      current_company: payload.current_company || "N/A",
+      linkedin_url: payload.linkedin_url || "N/A",
+      cover_note: payload.cover_note || "No cover note provided.",
+      resume_url: payload.resume_url || "No resume uploaded",
+    };
+
+    await emailjs.send(
+      "service_6zkh5h8",
+      "template_ew7jmbi",
+      templateParams,
+      "PgyK0ZB4ymGzb4sjL"
+    );
+  } catch (emailError) {
+    console.error("Failed to send job application email notification:", emailError);
+    // Do not throw so the candidate still sees the application success screen
   }
 }
 
